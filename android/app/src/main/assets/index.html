@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Nour • نور</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg viewBox="0 0 60 40" width="48" aria-hidden="true">
+          <path
+            d="M3 20Q30 -13 57 20Q30 53 3 20Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="5"
+          />
+          <circle cx="30" cy="20" r="9" />
+        </svg>
+        Nour</strong
+      ><button id="lang">العربية</button>
+    </header>
+    <div id="demo"></div>
+    <div id="notice" role="status"></div>
+    <aside id="alarm" role="alert"></aside>
+    <main id="screen"></main>
+    <script src="app.js"></script>
+  </body>
+</html>
