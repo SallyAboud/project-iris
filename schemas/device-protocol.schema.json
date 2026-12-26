@@ -1,0 +1,848 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartglasses.local/schemas/device-protocol.schema.json",
+  "title": "Smart glasses <-> phone WebSocket JSON messages (protocol v1)",
+  "description": "Text frames are one JSON object each. Binary frames: 8-byte LE header [type u8 (1=JPEG,2=mic PCM,3=speaker PCM), flags u8, seq u16, ts u32] + payload. Audio = PCM S16LE mono 16 kHz, 640-byte (20 ms) chunks. See docs/HARDWARE_INTEGRATION.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/challenge"
+    },
+    {
+      "$ref": "#/$defs/hello"
+    },
+    {
+      "$ref": "#/$defs/welcome"
+    },
+    {
+      "$ref": "#/$defs/sensors"
+    },
+    {
+      "$ref": "#/$defs/imu"
+    },
+    {
+      "$ref": "#/$defs/motion_event"
+    },
+    {
+      "$ref": "#/$defs/gps"
+    },
+    {
+      "$ref": "#/$defs/button"
+    },
+    {
+      "$ref": "#/$defs/status"
+    },
+    {
+      "$ref": "#/$defs/audio_status"
+    },
+    {
+      "$ref": "#/$defs/vad"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/vibrate"
+    },
+    {
+      "$ref": "#/$defs/vibrate_stop"
+    },
+    {
+      "$ref": "#/$defs/mic"
+    },
+    {
+      "$ref": "#/$defs/audio_stop"
+    },
+    {
+      "$ref": "#/$defs/audio_volume"
+    },
+    {
+      "$ref": "#/$defs/config"
+    },
+    {
+      "$ref": "#/$defs/config_ack"
+    },
+    {
+      "$ref": "#/$defs/ping"
+    },
+    {
+      "$ref": "#/$defs/pong"
+    },
+    {
+      "$ref": "#/$defs/capture"
+    },
+    {
+      "$ref": "#/$defs/stream"
+    },
+    {
+      "$ref": "#/$defs/cam_config"
+    },
+    {
+      "$ref": "#/$defs/selftest"
+    },
+    {
+      "$ref": "#/$defs/selftest_result"
+    }
+  ],
+  "$defs": {
+    "challenge": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "challenge"
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "proto": {
+          "const": 1
+        }
+      },
+      "required": [
+        "t",
+        "nonce",
+        "proto"
+      ],
+      "additionalProperties": true
+    },
+    "hello": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "hello"
+        },
+        "board": {
+          "enum": [
+            "main",
+            "cam"
+          ]
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^SG-[0-9A-F]{6}$"
+        },
+        "fw": {
+          "type": "string"
+        },
+        "proto": {
+          "const": 1
+        },
+        "mac": {
+          "type": "string"
+        },
+        "auth": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "t",
+        "board",
+        "device_id",
+        "fw",
+        "proto",
+        "auth"
+      ],
+      "additionalProperties": true
+    },
+    "welcome": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "welcome"
+        },
+        "time_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "t",
+        "time_ms"
+      ],
+      "additionalProperties": true
+    },
+    "sensors": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "sensors"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "us_cm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ir_cm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "us_ok": {
+          "type": "boolean"
+        },
+        "ir_ok": {
+          "type": "boolean"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "t",
+        "ts",
+        "us_cm",
+        "ir_cm",
+        "us_ok",
+        "ir_ok",
+        "level"
+      ],
+      "additionalProperties": true
+    },
+    "imu": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "imu"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pitch": {
+          "type": "number"
+        },
+        "roll": {
+          "type": "number"
+        },
+        "yaw": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "acc_g": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gyro_dps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t",
+        "ts",
+        "pitch",
+        "roll",
+        "acc_g",
+        "ok"
+      ],
+      "additionalProperties": true
+    },
+    "motion_event": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "motion_event"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "enum": [
+            "freefall",
+            "impact",
+            "sudden_tilt"
+          ]
+        },
+        "min_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "peak_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "t",
+        "ts",
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "gps": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "gps"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fix": {
+          "type": "boolean"
+        },
+        "lat": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lng": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180
+        },
+        "hdop": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sats": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "speed_kmh": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "course_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "utc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "t",
+        "ts",
+        "fix",
+        "lat",
+        "lng"
+      ],
+      "additionalProperties": true
+    },
+    "button": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "button"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action": {
+          "enum": [
+            "single",
+            "double",
+            "long"
+          ]
+        }
+      },
+      "required": [
+        "t",
+        "ts",
+        "action"
+      ],
+      "additionalProperties": true
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "status"
+        },
+        "battery_pct": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "rssi": {
+          "type": "integer"
+        },
+        "heap": {
+          "type": "integer"
+        },
+        "uptime_s": {
+          "type": "integer"
+        },
+        "us_ok": {
+          "type": "boolean"
+        },
+        "ir_ok": {
+          "type": "boolean"
+        },
+        "imu_ok": {
+          "type": "boolean"
+        },
+        "gps_ok": {
+          "type": "boolean"
+        },
+        "mic_ok": {
+          "type": "boolean"
+        },
+        "spk_ok": {
+          "type": "boolean"
+        },
+        "psram": {
+          "type": "integer"
+        },
+        "fps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "temp_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    },
+    "audio_status": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "audio_status"
+        },
+        "buffered_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "underruns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "playing": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t",
+        "buffered_ms",
+        "playing"
+      ],
+      "additionalProperties": true
+    },
+    "vad": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "vad"
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speech": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t",
+        "speech"
+      ],
+      "additionalProperties": true
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "error"
+        },
+        "code": {
+          "type": "string"
+        },
+        "msg": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "t",
+        "code"
+      ],
+      "additionalProperties": true
+    },
+    "vibrate": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "vibrate"
+        },
+        "pattern": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "t",
+        "pattern"
+      ],
+      "additionalProperties": true
+    },
+    "vibrate_stop": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "vibrate_stop"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    },
+    "mic": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "mic"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "mode": {
+          "enum": [
+            "stream",
+            "vad"
+          ]
+        }
+      },
+      "required": [
+        "t",
+        "on"
+      ],
+      "additionalProperties": true
+    },
+    "audio_stop": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "audio_stop"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    },
+    "audio_volume": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "audio_volume"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "t",
+        "level"
+      ],
+      "additionalProperties": true
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "config"
+        },
+        "obstacle_cm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "local_alerts": {
+          "type": "boolean"
+        },
+        "local_beep": {
+          "type": "boolean"
+        },
+        "freefall_g": {
+          "type": "number"
+        },
+        "impact_g": {
+          "type": "number"
+        },
+        "tilt_deg": {
+          "type": "number"
+        },
+        "sensor_hz": {
+          "type": "integer"
+        },
+        "gps_hz": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    },
+    "config_ack": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "config_ack"
+        },
+        "applied": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "t",
+        "applied"
+      ],
+      "additionalProperties": true
+    },
+    "ping": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "ping"
+        },
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "t",
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    "pong": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "pong"
+        },
+        "id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "t",
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "capture"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "res": {
+          "enum": [
+            "QVGA",
+            "VGA",
+            "SVGA",
+            "XGA",
+            "UXGA"
+          ]
+        },
+        "quality": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 63
+        },
+        "flash": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t",
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    "stream": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "stream"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "res": {
+          "enum": [
+            "QVGA",
+            "VGA",
+            "SVGA",
+            "XGA",
+            "UXGA"
+          ]
+        },
+        "quality": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 63
+        }
+      },
+      "required": [
+        "t",
+        "on"
+      ],
+      "additionalProperties": true
+    },
+    "cam_config": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "cam_config"
+        },
+        "vflip": {
+          "type": "boolean"
+        },
+        "hmirror": {
+          "type": "boolean"
+        },
+        "brightness": {
+          "type": "integer",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "contrast": {
+          "type": "integer",
+          "minimum": -2,
+          "maximum": 2
+        },
+        "aec": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    },
+    "selftest": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "selftest"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    },
+    "selftest_result": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "const": "selftest_result"
+        },
+        "us": {
+          "type": "boolean"
+        },
+        "ir": {
+          "type": "boolean"
+        },
+        "imu": {
+          "type": "boolean"
+        },
+        "gps": {
+          "type": "boolean"
+        },
+        "mic": {
+          "type": "boolean"
+        },
+        "spk": {
+          "type": "boolean"
+        },
+        "vib": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": true
+    }
+  }
+}
